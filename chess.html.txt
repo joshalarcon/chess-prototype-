@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Practice Chess Club</title>
+
+<style>
+:root{
+  --bg:#101419;
+  --panel:#1b222a;
+  --panel2:#252e38;
+  --panel3:#11161b;
+  --text:#f4f5f6;
+  --muted:#aeb7c1;
+  --light:#f0f0cf;
+  --dark:#789457;
+  --selected:#e7c84a;
+  --dot:rgba(42,55,30,.48);
+  --capture:#c94f47;
+  --check:#e34d48;
+  --accent:#347e9e;
+  --accent2:#4197ba;
+  --border:#343e49;
+}
+
+*{
+  box-sizing:borde-box;
+}
+
+html,
+body{
+  margin:0;
+  min-height:100%;
+}
+
+body{
+  min-height:100vh;
+  font-family:Arial,Helvetica,sans-serif;
+  background:radial-gradient(circle at top,#202932 0,var(--bg) 55%);
+  color:var(--text);
+}
+
+button,
+select{
+  font:inherit;
+}
+
+button{
+  cursor:pointer;
+}
+
+.hidden{
+  display:none !important;
+}
+
+
+/* =========================
+   MENU
+========================= */
+
+#menuScreen{
+  min-height:100vh;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  padding:20px;
+}
+
+.menucard{
+  width:min(520px,95vw);
+  padding:38px;
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:20px;
+  text-align:center;
+  box-shadow:0 25px 70px rgba(0,0,0,.42);
+}
+
+.menu-logo{
+  font-size:68px;
+  line-height:1;
+  margin-bottom:14px;
+}
+
+.menu-title{
+  font-size:2.1rem;
+  font-weight:700;
+}
+
+.menu-subtitle{
+  margin-top:8px;
+  color:var(--muted);
+}
+
+.menu-button{
+  width:100%;
+  margin-top:12px;
+  padding:14px;
+  color:var(--text);
+  background:var(--panel2);
+  border:1px soid #3b4652;
+  border-radius:10px;
+  transition:.15s ease;
+}
+
+.menu-button:hover{
+  background:#313c47;
+}
+
+.menu-button.primary{
+  background:var(--accent);
+  border-color:#4d9fbe;
+}
+
+
+/* =========================
+   GAME
+========================= */
+
+#gameScreen{
+  padding:20px;
+}
+
+.game-layout{
+  width:min(1220px,100%);
+  margin:0 auto;
+  display:grid;
+  grid-template-columns:minmax(320px,760px) minmax(290px,380px);
+  gap:20px;
+  align-items:start;
+}
+
+.board-header{
+  display:flex;
+  justify-content:spce-between;
+  align-items:center;
+  gap:15px;
+  margin-bottom:12px;
+}
+
+.board-title{
+  font-size:1.35rem;
+  font-weight:700;
+}
+
+.board-status{
+  margin-top:4px;
+  color:var(--muted);
+  font-size:.92rem;
+}
+
+#board{
+  width:100%;
+  aspect-ratio:1;
+  display:grid;
+  grid-template-columns:repeat(8,1fr);
+  grid-template-rows:repeat(8,1fr);
+  border:4px solid #080a0c;
+  box-shadow:0 22px 60px rgba(0,0,0,.42);
+  user-select:none;
+}
+
+.square{
+  position:relative;
+  display:flex;
+  justify-content:center;
+  alignitems:center;
+  overflow:hidden;
+  cursor:pointer;
+}
+
+.square.light{
+  background:var(--light);
+}
+
+.square.dark{
+  background:var(--dark);
+}
+
+.square.selected{
+  box-shadow:inset 0 0 0 5px var(--selected);
+}
+
+.square.legal::after{
+  content:"";
+  position:absolute;
+  width:23%;
+  height:23%;
+  border-radius:50%;
+  background:var(--dot);
+  pointer-events:none;
+}
+
+.square.capture::after{
+  content:"";
+  position:absolute;
+  inset:6%;
+  border:5px solid var(--capture);
+  border-radius:50%;
+  pointer-eventsnone;
+}
+
+.square.check{
+  box-shadow:inset 0 0 0 6px var(--check);
+}
+
+.piece{
+  width:92%;
+  height:92%;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  z-index:4;
+  font-size:clamp(42px,8vw,78px);
+  line-height:1;
+  cursor:grab;
+  user-select:none;
+  text-shadow:2px 3px 4px rgba(0,0,0,.36);
+}
+
+.coordinate{
+  position:absolute;
+  z-index:8;
+  font-size:11px;
+  font-weight:700;
+  opacity:.72;
+  pointer-events:none;
+}
+
+.coordinate.rank{
+  left:4px;
+  top:3px;
+}
+
+.coordinate.file{
+  right:px;
+  bottom:2px;
+}
+
+.square.light .coordinate{
+  color:#5d6549;
+}
+
+.square.dark .coordinate{
+  color:#eef4dd;
+}
+
+
+/* =========================
+   PANEL
+========================= */
+
+.side-panel{
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:14px;
+  padding:16px;
+  box-shadow:0 15px 45px rgba(0,0,0,.25);
+}
+
+.section{
+  margin-bottom:18px;
+}
+
+.label{
+  margin-bottom:7px;
+  color:var(--muted);
+  font-size:.76rem;
+  text-transform:uppercase;
+  letter-spacing:.08em;
+}
+
+.info-bx{
+  padding:12px;
+  background:var(--panel3);
+  border:1px solid var(--border);
+  border-radius:9px;
+}
+
+.info-main{
+  font-size:1.35rem;
+  font-weight:700;
+}
+
+.info-secondary{
+  margin-top:4px;
+  color:var(--muted);
+  font-size:.82rem;
+}
+
+.two-columns{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:10px;
+}
+
+select,
+.control-button{
+  width:100%;
+  padding:10px 12px;
+  border:1px solid #3b4652;
+  border-radius:9px;
+  background:var(--panel2);
+  color:var(--text);
+}
+
+.control-button:hover{
+  backgound:#333e49;
+}
+
+.control-button.primary{
+  background:var(--accent);
+  border-color:#4a9dbd;
+}
+
+.large-value{
+  font-size:1.5rem;
+  font-weight:700;
+}
+
+.progress-bar{
+  height:8px;
+  margin-top:8px;
+  border-radius:999px;
+  overflow:hidden;
+  background:#10151a;
+}
+
+.progress-fill{
+  height:100%;
+  width:0%;
+  background:var(--accent);
+  transition:width .2s ease;
+}
+
+.puzzle-message{
+  min-height:44px;
+  paddin
