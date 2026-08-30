@@ -1,0 +1,92 @@
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model User {
+  id              String         @id @default(uuid())
+  email           String         @unique
+  username        String         @unique
+  passwordHash    String
+  rating          Int            @default(1200)
+  createdAt       DateTime       @default(now())
+
+  attempts        Attempt[]
+  refreshTokens   RefreshToken[]
+  clubMemberships ClubMember[]
+
+  @@index([rating])
+}
+
+model Puzzle {
+  id        String    @id @default(uuid())
+  fen       String
+  solution  Json      // Move[] — see packages/shared MoveSchema
+  rating    Int       @default(1200)
+  themes    String[]
+  source    String?
+  createdAt DateTime  @default(now())
+
+  attempts  Attempt[]
+
+  @@index([rating])
+}
+
+// One row per solve attempt. This table is the highest-write-volume
+// table in the system — at scale, partition it by createdAt (monthly)
+// and roll old partitions into cold storage / a data warehouse.
+model Attempt {
+  id           String   @id @default(uuid())
+  userId       String
+  puzzleId     String
+  success      Boolean
+  timeMs       Int
+  ratingBefore Int
+  ratingAfter  Int
+  createdAt    DateTime @default(now())
+
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  puzzle Puzzle @relation(fields: [puzzleId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([puzzleId])
+  @@index([createdAt])
+}
+
+model RefreshToken {
+  id        String   @id @default(uuid())
+  userId    String
+  tokenHash String   @unique
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model Club {
+  id        String       @id @default(uuid())
+  name      String
+  slug      String       @unique
+  createdAt DateTime     @default(now())
+
+  members   ClubMember[]
+}
+
+model ClubMember {
+  id       String   @id @default(uuid())
+  clubId   String
+  userId   String
+  role     String   @default("member") // member | admin
+  joinedAt DateTime @default(now())
+
+  club Club @relation(fields: [clubId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([clubId, userId])
+}

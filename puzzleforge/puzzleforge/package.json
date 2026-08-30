@@ -1,0 +1,10 @@
+{
+  "name": "puzzleforge",
+  "private": true,
+  "scripts": {
+    "dev": "pnpm --parallel --filter ./apps/* dev",
+    "build": "pnpm --filter ./apps/* build",
+    "db:migrate": "pnpm --filter @puzzleforge/db exec prisma migrate deploy",
+    "db:seed": "pnpm --filter @puzzleforge/db exec ts-node prisma/seed.ts"
+  }
+}

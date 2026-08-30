@@ -1,0 +1,8 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+body {
+  background: radial-gradient(ellipse at top, #33261a 0%, #241a13 60%);
+  color: #f2e8d5;
+}

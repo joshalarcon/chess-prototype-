@@ -1,0 +1,12 @@
+{
+  "name": "@puzzleforge/db",
+  "version": "0.1.0",
+  "main": "index.ts",
+  "scripts": {
+    "generate": "prisma generate",
+    "migrate:dev": "prisma migrate dev",
+    "seed": "ts-node prisma/seed.ts"
+  },
+  "dependencies": { "@prisma/client": "^5.18.0" },
+  "devDependencies": { "prisma": "^5.18.0", "ts-node": "^10.9.2", "typescript": "^5.5.4" }
+}
